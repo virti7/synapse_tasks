@@ -1,10 +1,8 @@
-# Step 1: Import combinations (to make squads easily)
-from itertools import combinations
+from itertools import combinations  # for creating possile squads(all)
 
-# Step 2: Define your Pokédex
 pokedex = {
-    'Pikachu': ['Electric'],
-    'Charizard': ['Fire', 'Flying'],
+    'Pikachu': ['Electric'],  
+    'Charizard': ['Fire', 'Flying'],  
     'Lapras': ['Water', 'Ice'],
     'Machamp': ['Fighting'],
     'Mewtwo': ['Psychic', 'Fighting'],
@@ -15,37 +13,28 @@ pokedex = {
     'Onix': ['Rock', 'Ground']
 }
 
-# Step 3: Choose squad size (number of Pokémon in each team)
-k = 3  # You can change this to 2, 4, etc.
+team_size = 3
 
-# Step 4: Make a list of all Pokémon names
-pokemon_names = list(pokedex.keys())
+all_pokemon = list(pokedex.keys())  
+all_teams = list(combinations(all_pokemon, team_size))  # all possible squads
 
-# Step 5: Generate all possible squads of size k
-all_squads = list(combinations(pokemon_names, k))
+max_types = 0  # track max types covered
+best_teams = []  # store strongest squads
 
-# Step 6: Find the strongest squads
-max_types_count = 0
-strongest_squads = []
-
-for squad in all_squads:
-    types_in_squad = []  # This list will store unique types
+for team in all_teams:
+    team_types = []  # unique types in this squad
+    for pkmn in team:
+        for t in pokedex[pkmn]:
+            if t not in team_types:
+                team_types.append(t)
     
-    # Loop through each Pokémon in the squad
-    for pokemon in squad:
-        # Loop through each type of that Pokémon
-        for t in pokedex[pokemon]:
-            if t not in types_in_squad:  # Only add if not already there
-                types_in_squad.append(t)
     
-    # Check if this squad is stronger than previous squads
-    if len(types_in_squad) > max_types_count:
-        max_types_count = len(types_in_squad)
-        strongest_squads = [(squad, types_in_squad)]
-    elif len(types_in_squad) == max_types_count:
-        strongest_squads.append((squad, types_in_squad))
+    if len(team_types) > max_types: # checking if this team is better than previous
+        max_types = len(team_types)
+        best_teams = [(team, team_types)]
+    elif len(team_types) == max_types:
+        best_teams.append((team, team_types))
 
-# Step 7: Print the results
-print(f"Strongest squads of size {k} covering {max_types_count} types:")
-for squad, types in strongest_squads:
-    print(f"- {squad} -> {types}")
+print(f"Strongest squads of size {team_size} covering {max_types} types:")
+for team, types in best_teams:
+    print(f"- {team} -> {types}")
